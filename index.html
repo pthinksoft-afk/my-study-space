@@ -1,0 +1,709 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a78bce">
+<title>My Study Space</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7f4fc;color:#393044}
+header{background:linear-gradient(120deg,#a78bce,#d6c5ed);color:white;text-align:center;padding:24px 15px}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+.navigation{display:flex;gap:8px;padding:12px;background:white;overflow-x:auto;white-space:nowrap;border-bottom:1px solid #e8def3}
+.navigation button{border:0;background:#f0e9f8;color:#6e5294;padding:11px 16px;border-radius:20px;cursor:pointer;flex-shrink:0}
+.navigation button.active{background:#9875c1;color:white}
+.container{max-width:1100px;margin:auto;padding:16px}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:16px;box-shadow:0 3px 12px #64468212;border:1px solid #eee7f5}
+h2,h3{color:#76569d}
+.welcome{background:linear-gradient(120deg,#e9def7,#f5effc)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#f3edf9;padding:16px 8px;text-align:center;border-radius:13px}
+.stat strong{display:block;color:#805eaa;font-size:24px;margin-bottom:5px}
+.stat span{font-size:12px;color:#655773}
+.primary,.secondary,.danger{font-size:14px;cursor:pointer}
+.primary{background:#9875c1;color:white;border:0;padding:12px 17px;border-radius:10px}
+.secondary{background:#eee5f7;color:#76569d;border:0;padding:10px 14px;border-radius:9px}
+.danger{background:#f8e7ed;color:#a34d69;border:0;padding:9px 12px;border-radius:8px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ded2ec;border-radius:9px;background:#fcfaff;color:#393044;font-size:14px;font-family:inherit}
+textarea{min-height:100px;resize:vertical}
+label{font-size:13px;color:#76569d;font-weight:bold}
+form{display:grid;gap:11px}
+.entry{background:#f8f5fc;border:1px solid #eee7f5;padding:13px;border-radius:12px;margin-top:10px;overflow-wrap:anywhere}
+.entry.done{opacity:.6;text-decoration:line-through}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{border:0;background:#e9def5;color:#6f5094;padding:8px 11px;border-radius:8px;cursor:pointer}
+.actions .delete{background:#f8e7ed;color:#a34d69}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.quick{background:#f3edf9;border:1px solid #e8ddf3;color:#76569d;padding:14px 6px;border-radius:12px;cursor:pointer}
+.calendar-header{display:flex;justify-content:space-between;align-items:center}
+.calendar-header button{border:0;background:#eee5f7;color:#76569d;padding:9px 13px;border-radius:8px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:12px}
+.calendar-day{padding:10px 2px;border-radius:8px;font-size:12px;min-height:35px}
+.weekday{font-weight:bold;color:#8568a4}
+.today{background:#9875c1;color:white}
+.has-event{border:2px solid #b79bd8;font-weight:bold}
+.small{font-size:13px;color:#8d7d9c}
+.hidden{display:none!important}
+.badge{display:inline-block;background:#eee5f7;color:#76569d;padding:8px 12px;border-radius:20px;font-size:13px;margin:5px}
+.flashcard{background:#f3edf9;border-radius:15px;padding:25px;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#76569d}
+.timer{font-size:55px;text-align:center;color:#805eaa;font-weight:bold;padding:18px}
+.center{text-align:center}
+.report-box{background:#f3edf9;padding:15px;border-radius:12px;margin:10px 0}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0;padding:12px;background:#f8f5fc;border-radius:10px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#76569d;color:white;padding:13px 20px;border-radius:25px;display:none;z-index:200;max-width:90%;text-align:center}
+#onboarding{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#f5effc,#e8dcf6);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.onboarding-card{background:white;width:100%;max-width:440px;border-radius:25px;padding:28px 22px;text-align:center;box-shadow:0 12px 40px #76569d22}
+.onboarding-icon{width:105px;height:105px;margin:5px auto 20px;border-radius:30px;background:linear-gradient(145deg,#eee4fa,#d9c5f0);display:flex;align-items:center;justify-content:center;font-size:58px}
+.onboarding-card h1,.onboarding-card h2{color:#76569d}
+.onboarding-card p{color:#83758f;line-height:1.6;font-size:14px}
+.onboarding-dots{display:flex;justify-content:center;gap:8px;margin:22px 0}
+.onboarding-dot{width:9px;height:9px;border-radius:20px;background:#e3d8ef}
+.onboarding-dot.active{width:25px;background:#9875c1}
+.onboarding-features{display:grid;gap:10px;margin:20px 0;text-align:left}
+.onboarding-feature{display:flex;align-items:center;gap:12px;background:#f7f2fc;padding:12px;border-radius:12px;color:#76569d;font-size:14px}
+.onboarding-feature span:first-child{font-size:23px;width:30px;text-align:center}
+.onboarding-actions{display:flex;gap:10px;margin-top:20px}
+.onboarding-actions button{flex:1;min-height:45px}
+.onboarding-skip{border:0;background:transparent;color:#9a8aa9;padding:12px;cursor:pointer;font-size:13px}
+body.dark{background:#211b2b;color:#eee7f5}
+body.dark .card,body.dark .navigation{background:#30273d;border-color:#493b5b}
+body.dark h2,body.dark h3,body.dark label{color:#d6c1f0}
+body.dark .welcome{background:linear-gradient(120deg,#40334f,#30273d)}
+body.dark .stat,body.dark .quick,body.dark .entry,body.dark .flashcard,body.dark .report-box,body.dark .setting-row{background:#40344f;color:#eee7f5;border-color:#59466e}
+body.dark .stat strong{color:#d6baf5}
+body.dark .stat span,body.dark .small{color:#c0b1d0}
+body.dark input,body.dark select,body.dark textarea{background:#40344f;color:white;border-color:#66527b}
+body.dark .navigation button,body.dark .secondary,body.dark .actions button{background:#49395c;color:#eee7f5}
+body.dark .navigation button.active{background:#9875c1;color:white}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:repeat(4,1fr)}.container{padding:24px}}
+</style>
+</head>
+<body>
+
+<div id="onboarding" class="hidden">
+ <div class="onboarding-card">
+  <div class="onboarding-icon" id="onboardIcon">📚</div>
+  <div class="onboarding-dots">
+   <span class="onboarding-dot active"></span>
+   <span class="onboarding-dot"></span>
+   <span class="onboarding-dot"></span>
+  </div>
+  <h1 id="onboardTitle"></h1>
+  <p id="onboardText"></p>
+  <div id="onboardFeatures"></div>
+  <div class="onboarding-actions">
+   <button class="secondary hidden" id="onboardBack">Back</button>
+   <button class="primary" id="onboardNext">Next</button>
+  </div>
+  <button class="onboarding-skip" id="onboardSkip">Skip introduction</button>
+ </div>
+</div>
+
+<header>
+ <h1>📚 My Study Space</h1>
+ <p>Your little corner for learning and growing ✨</p>
+ <p id="dateToday"></p>
+</header>
+
+<nav class="navigation" id="nav">
+ <button class="active" data-page="Home">🏠 Home</button>
+ <button data-page="Study">📚 Study</button>
+ <button data-page="Tasks">✅ Tasks</button>
+ <button data-page="Homework">📝 Homework</button>
+ <button data-page="Exams">🎓 Exams</button>
+ <button data-page="Attendance">📅 Attendance</button>
+ <button data-page="Subjects">📖 Subjects</button>
+ <button data-page="Reminders">🔔 Reminders</button>
+ <button data-page="Profile">👤 Profile</button>
+ <button data-page="Focus">⏱️ Focus</button>
+ <button data-page="Notes">🗒️ Notes</button>
+ <button data-page="Goals">🎯 Goals</button>
+ <button data-page="Flashcards">🃏 Flashcards</button>
+ <button data-page="Quiz">🧠 Quiz</button>
+ <button data-page="Reports">📊 Reports</button>
+ <button data-page="Achievements">🏆 Badges</button>
+ <button data-page="Settings">⚙️ Settings</button>
+</nav>
+
+<main class="container">
+<section id="homePage">
+ <div class="card welcome">
+  <h2 id="welcome">Welcome to My Study Space! 💜</h2>
+  <p>Every small step takes you closer to your dreams.</p>
+ </div>
+ <div class="card">
+  <h3>My Overview</h3>
+  <div class="stats">
+   <div class="stat"><strong id="totalTasks">0</strong><span>Total Tasks</span></div>
+   <div class="stat"><strong id="completedTasks">0</strong><span>Completed</span></div>
+   <div class="stat"><strong id="subjectCount">0</strong><span>Subjects</span></div>
+   <div class="stat"><strong id="attendance">0%</strong><span>Attendance</span></div>
+  </div>
+ </div>
+ <div class="card">
+  <h3>My Monthly Calendar</h3>
+  <div class="calendar-header">
+   <button id="prevMonth">❮</button>
+   <h3 id="monthTitle"></h3>
+   <button id="nextMonth">❯</button>
+  </div>
+  <div class="calendar-grid" id="calendar"></div>
+  <p class="small">Outlined dates indicate a scheduled activity.</p>
+ </div>
+ <div class="card">
+  <h3>My Progress 🌷</h3>
+  <p id="progressText">0% completed</p>
+  <div class="progress-bg"><div class="progress-fill" id="progress"></div></div>
+ </div>
+ <div class="card">
+  <h3>🔥 My Study Streak</h3>
+  <div class="stats">
+   <div class="stat"><strong id="streak">0</strong><span>Current streak</span></div>
+   <div class="stat"><strong id="focusHours">0</strong><span>Focus minutes</span></div>
+  </div>
+ </div>
+ <div class="card"><h3>🏆 My Achievements</h3><div id="homeBadges"></div></div>
+ <div class="card"><h3>Quick Access</h3><div class="grid" id="quickLinks"></div></div>
+ <div class="card"><h3>Daily Motivation 💜</h3><p id="quote"></p></div>
+</section>
+
+<section id="featurePage" class="hidden">
+ <div class="card">
+  <h2 id="pageTitle"></h2>
+  <p id="pageDescription" class="small"></p>
+  <div id="specialArea"></div>
+  <form id="mainForm"></form>
+ </div>
+ <div class="card" id="entriesCard">
+  <h3>Your Entries</h3>
+  <div id="entries"></div>
+ </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+const KEY="myStudySpace";
+const THEME_KEY="myStudySpaceTheme";
+const INTRO_KEY="myStudySpaceIntroDone";
+const PAGES=["Study","Tasks","Homework","Exams","Attendance","Subjects","Reminders","Profile","Focus","Notes","Goals","Flashcards","Quiz"];
+
+const config={
+ Study:{description:"Plan your weekly study timetable.",fields:[["Subject or activity","text"],["Day","select",["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"]],["Study time","time"]]},
+ Tasks:{description:"Keep track of your daily goals.",fields:[["Task name","text"],["Due date","date"]]},
+ Homework:{description:"Manage your homework and assignments.",fields:[["Homework details","text"],["Subject","text"],["Due date","date"]]},
+ Exams:{description:"Stay prepared for upcoming exams.",fields:[["Exam name","text"],["Subject","text"],["Exam date","date"]]},
+ Attendance:{description:"Record your school attendance.",fields:[["Attendance date","date"],["Attendance status","select",["Present","Absent"]]]},
+ Subjects:{description:"Manage your school subjects.",fields:[["Subject name","text"],["Teacher name","text"]]},
+ Reminders:{description:"Create reminders for your activities.",fields:[["Reminder title","text"],["Reminder date","date"],["Reminder time","time"]]},
+ Profile:{description:"Your personal study details.",fields:[["Student name","text"],["Class","text"],["School name","text"]]},
+ Notes:{description:"Create and save your study notes.",fields:[["Note title","text"],["Subject","text"],["Note content","textarea"]]},
+ Goals:{description:"Set your weekly study goals.",fields:[["Goal name","text"],["Target hours per week","number"]]},
+ Flashcards:{description:"Create your own question and answer cards.",fields:[["Question","text"],["Answer","textarea"]]}
+};
+
+function emptyData(){
+ let d={};
+ PAGES.forEach(p=>d[p]=[]);
+ d.sessions=[];
+ d.quizScores=[];
+ return d;
+}
+function load(){
+ try{
+  let s=JSON.parse(localStorage.getItem(KEY));
+  let d=emptyData();
+  if(s&&typeof s==="object"){
+   PAGES.forEach(p=>{if(Array.isArray(s[p]))d[p]=s[p]});
+   if(Array.isArray(s.sessions))d.sessions=s.sessions;
+   if(Array.isArray(s.quizScores))d.quizScores=s.quizScores;
+  }
+  return d;
+ }catch(e){return emptyData()}
+}
+let data=load();
+let current="Home",calendarDate=new Date();
+let timerInterval=null,secondsLeft=1500,timerMode="Focus",timerRunning=false;
+let cardIndex=0,showingAnswer=false,quizQuestions=[],quizIndex=0,quizScore=0;
+let alertedReminders=new Set();
+
+const introSlides=[
+ {icon:"📚",title:"Welcome to My Study Space!",text:"Your little corner for learning, planning and growing. Let's make studying easier together!",features:[["💜","A peaceful place to organise your studies."],["✨","Simple tools to help you stay on track."]]},
+ {icon:"🌷",title:"Everything in One Place",text:"Explore helpful tools designed to make your student life easier.",features:[["📅","Plan your study timetable and tasks."],["⏱️","Focus with a study timer."],["📝","Save notes and homework."],["🎯","Set goals and track progress."],["🧠","Practise with flashcards and quizzes."]]},
+ {icon:"🚀",title:"You're Ready to Begin!",text:"Your study journey starts here. Take one small step at a time and make every day count.",features:[["💜","Your progress is saved on this device."],["🌟","Explore features whenever you need."]]}
+];
+let introStep=0;
+
+function renderIntro(){
+ let s=introSlides[introStep];
+ document.getElementById("onboardIcon").textContent=s.icon;
+ document.getElementById("onboardTitle").textContent=s.title;
+ document.getElementById("onboardText").textContent=s.text;
+ document.querySelectorAll(".onboarding-dot").forEach((d,i)=>d.classList.toggle("active",i===introStep));
+ let area=document.getElementById("onboardFeatures");
+ area.innerHTML="";
+ s.features.forEach(f=>{
+  let row=document.createElement("div");
+  row.className="onboarding-feature";
+  let icon=document.createElement("span");
+  icon.textContent=f[0];
+  let text=document.createElement("span");
+  text.textContent=f[1];
+  row.append(icon,text);
+  area.appendChild(row);
+ });
+ document.getElementById("onboardBack").classList.toggle("hidden",introStep===0);
+ document.getElementById("onboardNext").textContent=introStep===2?"Enter My Study Space":"Next";
+ document.getElementById("onboardSkip").classList.toggle("hidden",introStep===2);
+}
+function finishIntro(){
+ localStorage.setItem(INTRO_KEY,"yes");
+ document.getElementById("onboarding").classList.add("hidden");
+ showPage("Home");
+}
+function startIntro(){
+ if(localStorage.getItem(INTRO_KEY)!=="yes"){
+  document.getElementById("onboarding").classList.remove("hidden");
+  renderIntro();
+ }
+}
+document.getElementById("onboardNext").onclick=()=>{
+ if(introStep<2){introStep++;renderIntro();}
+ else finishIntro();
+};
+document.getElementById("onboardBack").onclick=()=>{
+ if(introStep>0){introStep--;renderIntro();}
+};
+document.getElementById("onboardSkip").onclick=finishIntro;
+
+function toast(msg){
+ let el=document.getElementById("toast");
+ el.textContent=msg;el.style.display="block";
+ clearTimeout(el.hideTimer);
+ el.hideTimer=setTimeout(()=>el.style.display="none",3000);
+}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(data));}
+ catch(e){toast("Storage is full. Please export a backup.");}
+ updateStats();renderCalendar();renderHomeBadges();
+}
+function todayKey(){
+ let d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function dateKey(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function recordStudy(){
+ let today=todayKey();
+ let s=data.sessions.find(x=>x.date===today);
+ if(!s){s={date:today,minutes:0};data.sessions.push(s);}
+}
+function streakCount(){
+ let dates=[...new Set(data.sessions.map(s=>s.date))].sort().reverse();
+ if(!dates.length)return 0;
+ let d=new Date(todayKey()+"T12:00:00");
+ let check=()=>dateKey(d);
+ if(dates[0]!==check()){
+  d.setDate(d.getDate()-1);
+  if(dates[0]!==check())return 0;
+ }
+ let count=0;
+ for(let date of dates){
+  if(date===check()){count++;d.setDate(d.getDate()-1);}
+  else break;
+ }
+ return count;
+}
+function updateStats(){
+ let all=[...data.Tasks,...data.Homework];
+ let done=all.filter(x=>x.done).length;
+ let present=data.Attendance.filter(x=>x.values[1]==="Present").length;
+ let attendance=data.Attendance.length?Math.round(present/data.Attendance.length*100):0;
+ document.getElementById("totalTasks").textContent=all.length;
+ document.getElementById("completedTasks").textContent=done;
+ document.getElementById("subjectCount").textContent=data.Subjects.length;
+ document.getElementById("attendance").textContent=attendance+"%";
+ let pct=all.length?Math.round(done/all.length*100):0;
+ document.getElementById("progressText").textContent=pct+"% completed";
+ document.getElementById("progress").style.width=pct+"%";
+ let profile=data.Profile[0];
+ document.getElementById("welcome").textContent=profile?"Welcome, "+profile.values[0]+"! 💜":"Welcome to My Study Space! 💜";
+ document.getElementById("streak").textContent=streakCount();
+ document.getElementById("focusHours").textContent=data.sessions.reduce((s,x)=>s+(x.minutes||0),0);
+}
+function showPage(page){
+ current=page;
+ document.getElementById("homePage").classList.toggle("hidden",page!=="Home");
+ document.getElementById("featurePage").classList.toggle("hidden",page==="Home");
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="Home"){updateStats();renderCalendar();renderHomeBadges();return;}
+ document.getElementById("pageTitle").textContent=page;
+ document.getElementById("pageDescription").textContent=(config[page]||{}).description||"";
+ document.getElementById("specialArea").innerHTML="";
+ document.getElementById("mainForm").innerHTML="";
+ document.getElementById("entriesCard").classList.remove("hidden");
+ if(config[page])renderForm(page);
+ if(page==="Focus")renderFocus();
+ if(page==="Flashcards")renderFlashcards();
+ if(page==="Quiz")renderQuiz();
+ if(page==="Reports")renderReports();
+ if(page==="Achievements")renderAchievements();
+ if(page==="Settings")renderSettings();
+ if(["Reports","Achievements","Settings"].includes(page))document.getElementById("entriesCard").classList.add("hidden");
+ if(config[page])renderEntries(page);
+}
+function renderForm(page){
+ let form=document.getElementById("mainForm");
+ config[page].fields.forEach((field,i)=>{
+  let label=document.createElement("label");
+  label.textContent=field[0];
+  let input;
+  if(field[1]==="select"){
+   input=document.createElement("select");
+   field[2].forEach(v=>{
+    let o=document.createElement("option");o.value=v;o.textContent=v;input.appendChild(o);
+   });
+  }else if(field[1]==="textarea")input=document.createElement("textarea");
+  else{
+   input=document.createElement("input");
+   input.type=field[1];
+   if(field[1]==="number")input.min="1";
+  }
+  input.name="f"+i;input.required=true;
+  form.append(label,input);
+ });
+ let btn=document.createElement("button");
+ btn.className="primary";btn.type="submit";
+ btn.textContent=page==="Profile"?"Save Profile":"Add Entry";
+ form.appendChild(btn);
+}
+document.getElementById("mainForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ let page=current;
+ let values=config[page].fields.map((f,i)=>this.elements["f"+i].value.trim());
+ if(values.some(v=>!v)){alert("Please fill in all fields.");return;}
+ if(page==="Attendance"&&data.Attendance.some(x=>x.values[0]===values[0])){
+  alert("Attendance for this date is already recorded.");return;
+ }
+ if(page==="Profile")data.Profile=[];
+ data[page].push({values,done:false});
+ save();this.reset();renderEntries(page);toast("Entry saved successfully! 💜");
+});
+function renderEntries(page){
+ let list=document.getElementById("entries");list.innerHTML="";
+ let items=data[page]||[];
+ if(!items.length){list.innerHTML='<p class="small center">Nothing here yet. Add your first entry! ✨</p>';return;}
+ items.forEach((item,index)=>{
+  let box=document.createElement("div");
+  box.className="entry"+(item.done?" done":"");
+  let txt=document.createElement("div");txt.textContent=item.values.join(" • ");box.appendChild(txt);
+  let actions=document.createElement("div");actions.className="actions";
+  if(["Tasks","Homework","Reminders","Goals"].includes(page)){
+   let done=document.createElement("button");
+   done.textContent=item.done?"Undo":"Mark Done";
+   done.onclick=()=>{item.done=!item.done;save();renderEntries(page);toast("Updated!");};
+   actions.appendChild(done);
+  }
+  if(page==="Notes"){
+   let edit=document.createElement("button");edit.textContent="Edit";
+   edit.onclick=()=>{
+    let title=prompt("Edit note title",item.values[0]);if(title===null)return;
+    let content=prompt("Edit note content",item.values[2]);if(content===null)return;
+    item.values[0]=title;item.values[2]=content;save();renderEntries(page);
+   };
+   actions.appendChild(edit);
+  }
+  let del=document.createElement("button");del.className="delete";del.textContent="Delete";
+  del.onclick=()=>{if(confirm("Delete this entry?")){data[page].splice(index,1);save();renderEntries(page);}};
+  actions.appendChild(del);box.appendChild(actions);list.appendChild(box);
+ });
+}
+
+/* Calendar */
+function renderCalendar(){
+ let grid=document.getElementById("calendar");if(!grid)return;
+ let y=calendarDate.getFullYear(),m=calendarDate.getMonth();
+ document.getElementById("monthTitle").textContent=calendarDate.toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+ grid.innerHTML="";
+ ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(d=>{
+  let x=document.createElement("div");x.className="calendar-day weekday";x.textContent=d;grid.appendChild(x);
+ });
+ let offset=(new Date(y,m,1).getDay()+6)%7;
+ for(let i=0;i<offset;i++)grid.appendChild(document.createElement("div"));
+ let events=new Set();
+ let positions={Tasks:1,Homework:2,Exams:2,Reminders:1,Attendance:0};
+ Object.keys(positions).forEach(p=>data[p].forEach(x=>{if(x.values[positions[p]])events.add(x.values[positions[p]]);}));
+ let now=new Date();
+ for(let day=1;day<=new Date(y,m+1,0).getDate();day++){
+  let x=document.createElement("div");x.className="calendar-day";x.textContent=day;
+  let date=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  if(day===now.getDate()&&m===now.getMonth()&&y===now.getFullYear())x.classList.add("today");
+  if(events.has(date))x.classList.add("has-event");
+  grid.appendChild(x);
+ }
+}
+document.getElementById("prevMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()-1,1);renderCalendar();};
+document.getElementById("nextMonth").onclick=()=>{calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,1);renderCalendar();};
+
+/* Focus timer */
+function renderFocus(){
+ document.getElementById("specialArea").innerHTML=`
+ <div class="center">
+ <span class="badge" id="timerMode">${timerMode}</span>
+ <div class="timer" id="timerDisplay"></div>
+ <button class="primary" id="timerStart">Start</button>
+ <button class="secondary" id="timerReset">Reset</button>
+ <button class="secondary" id="timerBreak">5 min break</button>
+ <p class="small">Complete a focus session to record your study time.</p></div>`;
+ updateTimerDisplay();
+ document.getElementById("timerStart").onclick=toggleTimer;
+ document.getElementById("timerReset").onclick=resetTimer;
+ document.getElementById("timerBreak").onclick=()=>{stopTimer();timerMode="Break";secondsLeft=300;updateTimerDisplay();};
+}
+function updateTimerDisplay(){
+ let el=document.getElementById("timerDisplay");
+ if(el)el.textContent=String(Math.floor(secondsLeft/60)).padStart(2,"0")+":"+String(secondsLeft%60).padStart(2,"0");
+ let mode=document.getElementById("timerMode");if(mode)mode.textContent=timerMode;
+ let btn=document.getElementById("timerStart");if(btn)btn.textContent=timerRunning?"Pause":"Start";
+}
+function stopTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;timerRunning=false;}
+function toggleTimer(){
+ if(timerRunning){stopTimer();updateTimerDisplay();return;}
+ timerRunning=true;updateTimerDisplay();
+ timerInterval=setInterval(()=>{
+  secondsLeft--;
+  if(secondsLeft<=0){
+   stopTimer();
+   if(timerMode==="Focus"){
+    recordStudy();
+    let s=data.sessions.find(x=>x.date===todayKey());
+    s.minutes=(s.minutes||0)+25;
+    save();toast("Amazing! Focus session completed! 💜");
+    timerMode="Break";secondsLeft=300;
+   }else{toast("Break finished! Ready to focus?");timerMode="Focus";secondsLeft=1500;}
+  }
+  updateTimerDisplay();
+ },1000);
+}
+function resetTimer(){stopTimer();secondsLeft=timerMode==="Break"?300:1500;updateTimerDisplay();}
+
+/* Flashcards */
+function renderFlashcards(){
+ document.getElementById("specialArea").innerHTML=`
+ <div class="flashcard" id="flashText"></div>
+ <p class="center small" id="flashCount"></p>
+ <div class="actions">
+ <button class="secondary" id="flipCard">Show Answer</button>
+ <button class="secondary" id="prevCard">Previous</button>
+ <button class="secondary" id="nextCard">Next</button>
+ </div>`;
+ showFlashcard();
+ document.getElementById("flipCard").onclick=()=>{showingAnswer=!showingAnswer;showFlashcard();};
+ document.getElementById("nextCard").onclick=()=>{if(data.Flashcards.length){cardIndex=(cardIndex+1)%data.Flashcards.length;showingAnswer=false;showFlashcard();}};
+ document.getElementById("prevCard").onclick=()=>{if(data.Flashcards.length){cardIndex=(cardIndex-1+data.Flashcards.length)%data.Flashcards.length;showingAnswer=false;showFlashcard();}};
+}
+function showFlashcard(){
+ let item=data.Flashcards[cardIndex];
+ document.getElementById("flashText").textContent=item?(showingAnswer?item.values[1]:item.values[0]):"Add flashcards using the form below.";
+ document.getElementById("flashCount").textContent=item?(cardIndex+1)+" of "+data.Flashcards.length:"No flashcards yet";
+ document.getElementById("flipCard").textContent=showingAnswer?"Show Question":"Show Answer";
+}
+
+/* Quiz */
+function renderQuiz(){
+ if(!data.Flashcards.length){
+  document.getElementById("specialArea").innerHTML='<p class="small">Add at least one flashcard first. Your flashcards become quiz questions.</p>';return;
+ }
+ quizQuestions=[...data.Flashcards].sort(()=>Math.random()-.5);
+ quizIndex=0;quizScore=0;showQuizQuestion();
+}
+function showQuizQuestion(){
+ let area=document.getElementById("specialArea");
+ if(quizIndex>=quizQuestions.length){
+  data.quizScores.push({score:quizScore,total:quizQuestions.length,date:todayKey()});save();
+  area.innerHTML='<h3 class="center">Quiz completed! 🎉</h3><h2 class="center">'+quizScore+' / '+quizQuestions.length+'</h2><p class="center">Your score has been saved.</p><button class="primary" id="againQuiz">Try Again</button>';
+  document.getElementById("againQuiz").onclick=renderQuiz;return;
+ }
+ let item=quizQuestions[quizIndex];
+ area.innerHTML='<p class="small">Question '+(quizIndex+1)+' of '+quizQuestions.length+'</p><h3 id="quizQuestion"></h3><input id="quizAnswer" placeholder="Type your answer"><button class="primary" id="checkAnswer">Check Answer</button><p id="quizFeedback"></p>';
+ document.getElementById("quizQuestion").textContent=item.values[0];
+ document.getElementById("checkAnswer").onclick=()=>{
+  let answer=document.getElementById("quizAnswer").value.trim();
+  let correct=answer.toLowerCase()===item.values[1].trim().toLowerCase();
+  if(correct)quizScore++;
+  document.getElementById("quizFeedback").textContent=correct?"Correct! 🎉":"Correct answer: "+item.values[1];
+  let btn=document.getElementById("checkAnswer");btn.textContent="Next Question";
+  btn.onclick=()=>{quizIndex++;showQuizQuestion();};
+ };
+}
+
+/* Achievements */
+const achievements=[
+ {name:"First Step",icon:"🌱",desc:"Complete your first focus session.",test:()=>data.sessions.reduce((s,x)=>s+(x.minutes||0),0)>=25},
+ {name:"Focused Learner",icon:"📚",desc:"Study for 5 focus sessions.",test:()=>data.sessions.reduce((s,x)=>s+(x.minutes||0),0)>=125},
+ {name:"Consistency Star",icon:"🔥",desc:"Reach a 3-day study streak.",test:()=>streakCount()>=3},
+ {name:"Task Champion",icon:"✅",desc:"Complete 5 tasks or homework entries.",test:()=>[...data.Tasks,...data.Homework].filter(x=>x.done).length>=5},
+ {name:"Note Master",icon:"📝",desc:"Create 5 notes.",test:()=>data.Notes.length>=5},
+ {name:"Memory Builder",icon:"🃏",desc:"Create 5 flashcards.",test:()=>data.Flashcards.length>=5},
+ {name:"Quiz Star",icon:"🧠",desc:"Complete a quiz.",test:()=>data.quizScores.length>=1}
+];
+function unlocked(){return achievements.filter(a=>a.test());}
+function renderHomeBadges(){
+ let el=document.getElementById("homeBadges");if(!el)return;
+ let wins=unlocked();
+ el.innerHTML=wins.length?wins.map(a=>'<span class="badge">'+a.icon+" "+a.name+'</span>').join(""):'<p class="small">Your first badge is waiting! Start studying to unlock it. ✨</p>';
+}
+function renderAchievements(){
+ let wins=unlocked(),area=document.getElementById("specialArea");
+ area.innerHTML="<h3>"+wins.length+" / "+achievements.length+" badges unlocked</h3>";
+ achievements.forEach(a=>{
+  let won=a.test(),box=document.createElement("div");
+  box.className="entry";
+  let heading=document.createElement("strong");heading.textContent=(won?a.icon:"🔒")+" "+a.name;
+  let desc=document.createElement("p");desc.className="small";desc.textContent=a.desc;
+  let status=document.createElement("span");status.className="badge";status.textContent=won?"Unlocked!":"Not unlocked yet";
+  box.append(heading,desc,status);area.appendChild(box);
+ });
+}
+
+/* Reports */
+function renderReports(){
+ let area=document.getElementById("specialArea");
+ let now=new Date(),weekStart=new Date(now);
+ weekStart.setDate(now.getDate()-((now.getDay()+6)%7));weekStart.setHours(0,0,0,0);
+ let monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+ let week=0,month=0,total=0;
+ data.sessions.forEach(s=>{
+  let d=new Date(s.date+"T12:00:00"),m=s.minutes||0;
+  total+=m;if(d>=weekStart&&d<=now)week+=m;if(d>=monthStart&&d<=now)month+=m;
+ });
+ let completed=[...data.Tasks,...data.Homework].filter(x=>x.done).length;
+ let quizTotal=data.quizScores.reduce((s,x)=>s+x.score,0);
+ let quizPossible=data.quizScores.reduce((s,x)=>s+x.total,0);
+ let accuracy=quizPossible?Math.round(quizTotal/quizPossible*100):0;
+ area.innerHTML=`
+ <h3>This Week 📅</h3><div class="report-box"><strong>${week} minutes</strong><p class="small">Focus time this week</p></div>
+ <h3>This Month 🌷</h3><div class="report-box"><strong>${month} minutes</strong><p class="small">Focus time this month</p></div>
+ <h3>Overall Progress ✨</h3>
+ <div class="report-box"><strong>${total} minutes</strong><p class="small">Total recorded focus time</p></div>
+ <div class="report-box"><strong>${completed}</strong><p class="small">Completed tasks and homework</p></div>
+ <div class="report-box"><strong>${data.quizScores.length}</strong><p class="small">Quizzes completed</p></div>
+ <div class="report-box"><strong>${accuracy}%</strong><p class="small">Overall quiz accuracy</p></div>
+ <button class="primary" id="refreshReport">Refresh Report</button>`;
+ document.getElementById("refreshReport").onclick=renderReports;
+}
+
+/* Settings, backup and restore */
+function renderSettings(){
+ let area=document.getElementById("specialArea");
+ area.innerHTML=`
+ <h3>Appearance 🌙</h3>
+ <div class="setting-row"><span>Dark mode</span><button class="secondary" id="themeToggle">Toggle Theme</button></div>
+ <h3>Study Reminders 🔔</h3>
+ <p class="small">Allow notifications to receive alerts while this page is open.</p>
+ <button class="primary" id="notifyPermission">Enable Notifications</button>
+ <p id="notifyStatus" class="small"></p>
+ <h3>Backup Your Data 💾</h3>
+ <p class="small">Download a copy of your study data to keep it safe.</p>
+ <button class="primary" id="exportData">Download Backup</button>
+ <h3>Restore Your Data</h3>
+ <p class="small">Choose a backup file. Restoring replaces your current saved data.</p>
+ <input type="file" id="importFile" accept=".json,application/json">
+ <button class="secondary" id="importData">Restore Backup</button>
+ <h3>Storage</h3>
+ <p class="small">Your entries are saved in this browser on this device. Back up regularly.</p>`;
+ document.getElementById("themeToggle").onclick=toggleTheme;
+ document.getElementById("notifyPermission").onclick=requestNotifications;
+ document.getElementById("exportData").onclick=exportData;
+ document.getElementById("importData").onclick=importData;
+ updateNotificationStatus();
+}
+function toggleTheme(){
+ let dark=document.body.classList.toggle("dark");
+ localStorage.setItem(THEME_KEY,dark?"dark":"light");
+ toast(dark?"Dark mode enabled 🌙":"Light mode enabled ☀️");
+}
+function applyTheme(){document.body.classList.toggle("dark",localStorage.getItem(THEME_KEY)==="dark");}
+function exportData(){
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="my-study-space-backup.json";a.click();
+ URL.revokeObjectURL(url);toast("Backup downloaded! 💾");
+}
+function importData(){
+ let file=document.getElementById("importFile").files[0];
+ if(!file){alert("Please choose a backup file first.");return;}
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let saved=JSON.parse(reader.result);
+   if(!saved||typeof saved!=="object"||!Array.isArray(saved.Tasks)||!Array.isArray(saved.sessions))throw new Error("Invalid backup");
+   if(!confirm("This will replace your current app data. Continue?"))return;
+   let fresh=emptyData();
+   PAGES.forEach(p=>{if(Array.isArray(saved[p]))fresh[p]=saved[p];});
+   fresh.sessions=saved.sessions;
+   fresh.quizScores=Array.isArray(saved.quizScores)?saved.quizScores:[];
+   data=fresh;save();showPage(current);toast("Backup restored successfully! 💜");
+  }catch(e){alert("This backup file is not valid.");}
+ };
+ reader.readAsText(file);
+}
+function requestNotifications(){
+ if(!("Notification" in window)){alert("Notifications are not supported in this browser.");return;}
+ Notification.requestPermission().then(updateNotificationStatus);
+}
+function updateNotificationStatus(){
+ let el=document.getElementById("notifyStatus");if(!el)return;
+ if(!("Notification" in window))el.textContent="Notifications are not supported.";
+ else el.textContent="Notification permission: "+Notification.permission;
+}
+
+/* Reminder checker */
+function checkReminders(){
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ let now=new Date(),today=dateKey(now);
+ let time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+ data.Reminders.forEach((item,index)=>{
+  let key=index+"-"+today+"-"+time;
+  if(item.done)return;
+  if(item.values[1]===today&&item.values[2]===time&&!alertedReminders.has(key)){
+   alertedReminders.add(key);
+   new Notification("My Study Space 🔔",{body:item.values[0]});
+  }
+ });
+}
+
+/* Navigation and dashboard */
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+let quickPages=["Study","Tasks","Homework","Exams","Attendance","Subjects","Reminders","Focus","Notes","Goals","Flashcards","Quiz","Reports","Achievements"];
+quickPages.forEach(p=>{
+ let b=document.createElement("button");b.className="quick";b.textContent=p;
+ b.onclick=()=>{showPage(p);window.scrollTo({top:0,behavior:"smooth"});};
+ document.getElementById("quickLinks").appendChild(b);
+});
+document.getElementById("dateToday").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+let quotes=[
+"Believe in yourself. You are capable of amazing things. 💜",
+"Small progress is still progress. Keep going! 🌷",
+"Your dreams are worth every effort. ✨",
+"Study hard today, shine brighter tomorrow. 🌸",
+"Don't stop until you are proud. 💫",
+"Every expert was once a beginner. Keep learning!",
+"You can achieve anything with patience and dedication. 💜"
+];
+document.getElementById("quote").textContent=quotes[new Date().getDate()%quotes.length];
+
+applyTheme();
+updateStats();
+renderCalendar();
+renderHomeBadges();
+showPage("Home");
+startIntro();
+setInterval(checkReminders,15000);
+</script>
+</body>
+</html>
